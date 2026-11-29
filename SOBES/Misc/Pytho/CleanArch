@@ -1,0 +1,156 @@
+app/
+├── domain/                    # Entities — чистая бизнес-логика, НИКАКИХ импортов извне
+│   ├── entities/
+│   │   └── note.py            # просто dataclass Note, без привязки к БД
+│   └── repositories/          # абстракции (порты), а не реализации
+│       └── note_repository.py # интерфейс: что должен уметь репозиторий
+│
+├── use_cases/                 # Application — сценарии использования
+│   └── create_note.py         # CreateNoteUseCase — бизнес-правило "как создать заметку"
+│
+├── adapters/                  # Interface Adapters
+│   ├── api/
+│   │   └── note_router.py     # FastAPI-роуты, конвертируют HTTP ↔ use case
+│   └── repositories/
+│       └── postgres_note_repository.py  # конкретная реализация интерфейса через БД
+│
+└── infrastructure/            # Frameworks & Drivers — самый внешний слой
+    ├── db.py                  # подключение к Postgres, ORM-модели
+    └── main.py                 # точка входа, сборка зависимостей (DI)
+
+
+
+=================================================================================
+Domain layer — абстракция без привязки к БД
+
+
+# domain/entities/note.py
+from dataclasses import dataclass   # вот где датаклассы реально к месту!
+from datetime import datetime
+
+@dataclass(frozen=True)
+class Note:
+    id: str
+    title: str
+    content: str
+    created_at: datetime
+
+
+# domain/repositories/note_repository.py
+from abc import ABC, abstractmethod
+from domain.entities.note import Note
+
+class NoteRepository(ABC):
+    @abstractmethod
+    def save(self, note: Note) -> None: ...
+
+    @abstractmethod
+    def get_by_id(self, note_id: str) -> Note | None: ...
+
+
+
+Это и есть "порт" (интерфейс) — domain-слой знает, что ему нужен репозиторий, который умеет save/get_by_id, но понятия не имеет,
+это Postgres, MongoDB или просто файл на диске. Инструмент тут — abc.ABC (абстрактные базовые классы, тот самый метакласс ABCMeta,
+который мы обсуждали прошлым вопросом) либо typing.Protocol (structural typing — даже без явного наследования,
+просто "если у объекта есть такие методы — он подходит").
+=================================================================================
+
+Use case — чистая бизнес-логика сценария
+
+# use_cases/create_note.py
+from domain.entities.note import Note
+from domain.repositories.note_repository import NoteRepository
+import uuid
+from datetime import datetime
+
+class CreateNoteUseCase:
+    def __init__(self, repository: NoteRepository):
+        self._repository = repository   # зависит от АБСТРАКЦИИ, не от конкретной БД
+
+    def execute(self, title: str, content: str) -> Note:
+        note = Note(
+            id=str(uuid.uuid4()),
+            title=title,
+            content=content,
+            created_at=datetime.now(),
+        )
+        self._repository.save(note)
+        return note
+
+
+Это сердце Clean Architecture — CreateNoteUseCase принимает NoteRepository (интерфейс), а не PostgresNoteRepository (конкретику).
+Его можно протестировать вообще без реальной БД, просто подсунув фейковую реализацию интерфейса.
+
+
+
+
+=================================================================================
+
+Adapter — конкретная реализация, "грязная" работа с БД
+
+
+# adapters/repositories/postgres_note_repository.py
+from domain.repositories.note_repository import NoteRepository
+from domain.entities.note import Note
+
+class PostgresNoteRepository(NoteRepository):
+    def __init__(self, db_session):
+        self._session = db_session
+
+    def save(self, note: Note) -> None:
+        # тут уже реальный SQL/ORM-код
+        ...
+
+    def get_by_id(self, note_id: str) -> Note | None:
+        ...
+
+
+
+
+
+=================================================================================
+Сборка зависимостей (аналог Dependency Injection из Swift)
+
+# infrastructure/main.py
+from fastapi import FastAPI, Depends
+from adapters.repositories.postgres_note_repository import PostgresNoteRepository
+from use_cases.create_note import CreateNoteUseCase
+
+app = FastAPI()
+
+def get_note_repository():
+    return PostgresNoteRepository(db_session=...)
+
+def get_create_note_use_case(repo = Depends(get_note_repository)):
+    return CreateNoteUseCase(repository=repo)
+
+@app.post("/notes")
+def create_note(title: str, content: str, use_case: CreateNoteUseCase = Depends(get_create_note_use_case)):
+    note = use_case.execute(title, content)
+    return note
+
+
+
+
+=================================================================================
+
+
+
+
+
+=================================================================================
+
+
+
+
+
+
+=================================================================================
+
+
+
+
+
+
+
+=================================================================================

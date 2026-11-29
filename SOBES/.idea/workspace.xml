@@ -5,13 +5,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="68992181-970c-4734-a031-d56d17766e0a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Misc/Async/ThreadingVSAsyncio" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Pytho/lru_cache" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Pytho/профилирование" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/PYTHON_CORE/LIVE CODING/LiveCoding3.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/Caching" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/FaultTolerance+Scalability" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/LoadBalancer+ReverseProxy" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/TokenBucket" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Pytho/CPython-Run" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Pytho/CleanArch" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Pytho/SALT" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Pytho/cohesion_coupling" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PYTHON_CORE/map_filter_reduce.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/DB/БД+Запросы" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/DB/БД+Запросы" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Network/http" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Network/http" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Async/Event Loop + Async" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Async/Event Loop + Async" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Async/GIL" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Async/GIL" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Complexity" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Complexity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Network/JWT " beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Network/JWT+JWE" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Pytho/профилирование" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Pytho/профилирование" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PYTHON_CORE/LIVE CODING/LiveCoding3.py" beforeDir="false" afterPath="$PROJECT_DIR$/PYTHON_CORE/LIVE CODING/LiveCoding3.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PYTHON_CORE/generator-iterator.py" beforeDir="false" afterPath="$PROJECT_DIR$/PYTHON_CORE/generator-iterator.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
