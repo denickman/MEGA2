@@ -1,0 +1,118 @@
+class Foo:
+    a = 111
+
+    def __init__(self):
+        print('Foo.__init__')
+
+    def __getattr__(self, item):
+        print('Foo.__getattr__')
+        return 2
+
+    def __getattribute__(self, item):
+        print('Foo.__getattribute__')
+        return super().__getattribute__(item)
+
+
+class Bar(Foo):
+    a = 222
+
+    def __init__(self):
+        self.a = 234
+        super().__init__()
+
+    def __getattr__(self, item):
+        print('Bar.__getattr__')
+        return super().__getattr__(item)
+
+    def __getattribute__(self, item):
+        print('Bar.__getattribute__')
+        return super().__getattribute__(item)
+
+
+# --- проверяем ---
+b = Bar()
+print("---")
+print(b.a)
+print("---")
+print(b.nonexistent)
+
+
+
+
+
+
+
+
+
+Ключевая разница между __getattr__ и __getattribute__
+
+__getattribute__ — вызывается всегда, безусловно, при любом обращении к атрибуту (obj.x). Это первичный, основной механизм поиска атрибута.
+
+__getattr__ — вызывается только как fallback, только если __getattribute__ не нашёл атрибут и выбросил AttributeError. Если атрибут найден нормальным путём — __getattr__ вообще не вызывается.
+
+
+
+
+
+
+obj.x
+   ↓
+__getattribute__  ← вызывается ВСЕГДА
+   ↓
+нашёл? → возвращает значение, __getattr__ не трогается
+не нашёл (AttributeError)? → вызывается __getattr__ как резервный вариант
+
+
+
+
+Что выведется
+
+1. Bar() — создание объекта:
+
+Foo.__init__
+
+(__init__ у Bar не печатает ничего сам, просто ставит self.a = 234 через __setattr__ — это отдельный метод, не __getattr__/__getattribute__, он тут вообще не перехвачен. Затем super().__init__() вызывает Foo.__init__, который печатает своё сообщение.)
+
+2. b.a — атрибут СУЩЕСТВУЕТ (есть в self.__dict__, т.к. self.a = 234 в __init__):
+
+Bar.__getattribute__
+Foo.__getattribute__
+234
+
+Почему именно так:
+
+MRO для Bar: Bar → Foo → object
+Любое обращение к атрибуту идёт через __getattribute__, а по MRO первым найдётся Bar.__getattribute__
+Внутри он печатает своё и вызывает super().__getattribute__(item) → по MRO это Foo.__getattribute__
+Тот тоже печатает своё и зовёт super().__getattribute__(item) → это уже object.__getattribute__ — дефолтная реализация, которая реально ищет атрибут (сначала в instance.__dict__, потом в классе и его родителях)
+Атрибут a найден в self.__dict__ (значение 234, поставленное в __init__) → возвращается, __getattr__ не вызывается вообще
+
+3. b.nonexistent — атрибут НЕ существует:
+
+Bar.__getattribute__
+Foo.__getattribute__
+Bar.__getattr__
+Foo.__getattr__
+2
+
+Тут цепочка __getattribute__ та же самая, но в конце object.__getattribute__ не находит nonexistent нигде (ни в instance dict, ни в классе Bar, ни в Foo) и выбрасывает AttributeError. Именно это исключение запускает fallback-механизм — Python ищет __getattr__ по MRO, находит Bar.__getattr__ первым, тот печатает и зовёт super().__getattr__(item) → Foo.__getattr__, который и возвращает 2.
+
+Чем отличаются версии метода у родителя и у ребёнка
+
+Тут важно понять: это не overload и не разная логика — оба класса (Foo и Bar) определяют одноимённые методы (__getattr__, __getattribute__), каждый со своим print, и оба вызывают super(), чтобы передать выполнение дальше по цепочке MRO. Это классический паттерн cooperative multiple inheritance — каждый уровень в иерархии "расписывается" (печатает), а затем явно передаёт управление родителю через super(), вместо того чтобы просто дублировать или глушить логику родителя.
+
+Разница в том, что Bar override'ит (переопределяет) методы Foo, но не заменяет их полностью, а оборачивает — добавляет свой print до вызова родительской реализации. Если бы super() не вызывался — цепочка бы обрывалась на Bar, и Foo-версии вообще никогда бы не выполнились.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
