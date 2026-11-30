@@ -5,35 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="68992181-970c-4734-a031-d56d17766e0a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Misc/Python/CPython-Run" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Python/Cython" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Python/JIT" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Python/MRO-C3 linearization" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/Python/SOLID" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-In+Exist" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-Поиск Дубликатов" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-Промежуточные данные" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Async/GIL" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Async/GIL" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/*args" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/*args" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/CPython-Run" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/Callable" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/Callable" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/CleanArch" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/CleanArch" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/GARBAGE" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/GARBAGE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/P+DataTypes" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/P+DataTypes" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/SALT" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/SALT" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/SOLID" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Brokers/Celery" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/Tricks" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/Tricks" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/TypeVar" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/TypeVar" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/__call__" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/__call__" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/__eq__hash__" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/__eq__hash__" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/cohesion_coupling" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/cohesion_coupling" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/deque" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/deque" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/descriptor" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/descriptor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/lambda" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/lambda" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/lru_cache" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/lru_cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/mangling" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/mangling" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/metaclass" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/metaclass" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/middleware" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/middleware" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/mixin" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/mixin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Misc/Pytho/профилирование" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Python/профилирование" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
