@@ -1,0 +1,79 @@
+
+
+Почему нельзя шарить session между корутинами
+
+Session (и AsyncSession в SQLAlchemy) — это не потокобезопасный (not thread-safe) и не corutine-safe объект.
+Он представляет собой "unit of work": внутри он хранит состояние — identity map (кэш загруженных объектов),
+список pending-изменений для будущего flush, текущую транзакцию и т.д. Это состояние не рассчитано на конкурентный доступ.
+
+
+Если ты попробуешь использовать один и тот же session в двух корутинах одновременно (например, через gather)
+...ты с высокой вероятностью получишь ошибку вида:
+InvalidRequestError: This session is already in use... concurrent operations are not permitted
+или, что хуже — без явной ошибки, но с испорченным внутренним состоянием (например, незакоммиченные
+изменения смешаются между "логически независимыми" операциями).
+
+async def load_user_page(user_id: int):
+    async with asyncio.TaskGroup() as tg:
+        t1 = tg.create_task(get_user(session, user_id))
+        t2 = tg.create_task(get_orders(session, user_id))  # тот же session!
+
+
+
+
+Почему так сделано
+
+На уровне низкого соединения (asyncpg/aiomysql и т.д.) один DB-коннекшн в любой момент времени может
+выполнять только один запрос — это ограничение самого протокола БД, не только Python. Session оборачивает это соединение,
+и даже если бы он сам был thread-safe, параллельно слать два SQL-запроса через один и тот же коннекшн всё равно нельзя.
+
+
+Как делать правильно
+========
+Вариант 1 — своя сессия на каждую независимую задачу/корутину (самый частый паттерн, "session per task/request"):
+Здесь каждая корутина открывает свою собственную сессию (и своё соединение из пула) — конфликтов нет, можно безопасно параллелить.
+
+async def get_user(user_id: int):
+    async with async_session_maker() as session:
+        result = await session.execute(select(User).where(User.id == user_id))
+        return result.scalar_one()
+
+async def get_orders(user_id: int):
+    async with async_session_maker() as session:
+        result = await session.execute(select(Order).where(Order.user_id == user_id))
+        return result.scalars().all()
+
+async def load_user_page(user_id: int):
+    user, orders = await asyncio.gather(
+        get_user(user_id),
+        get_orders(user_id),
+    )
+    return {"user": user, "orders": orders}
+
+========
+Вариант 2 — если сессия общая (например, один request = одна session, как в FastAPI с Depends),
+запросы внутри неё выполняются последовательно, а не через gather:
+
+async def load_user_page(session: AsyncSession, user_id: int):
+    user = await get_user(session, user_id)
+    orders = await get_orders(session, user_id)
+    recs = await get_recommendations(session, user_id)
+    return {"user": user, "orders": orders, "recommendations": recs}
+
+
+Это медленнее (запросы по очереди), зато безопасно — классический trade-off "простота/консистентность транзакции" vs "скорость".
+
+Коротко: session привязан к одному "unit of work" и к одному DB-коннекшну, поэтому не потокобезопасен и не "corutine-safe" —
+параллельный доступ к одному и тому же объекту сессии из нескольких задач/корутин — это баг. Правильный паттерн —
+либо своя сессия на задачу (если нужен параллелизм), либо последовательное использование одной сессии в рамках одной логической
+транзакции.
+
+
+
+
+
+
+
+
+
+

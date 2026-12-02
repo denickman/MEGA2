@@ -5,10 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="68992181-970c-4734-a031-d56d17766e0a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-In+Exist" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-Поиск Дубликатов" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Misc/DB/БД-Промежуточные данные" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/DB/БД+Async" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/CDN" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/S3" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Misc/Network/httpOnly" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/PYTHON_CORE/LIVE CODING/codewar_1.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Async/Event Loop + Async" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Async/Event Loop + Async" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Async/ThreadingVSAsyncio" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Async/ThreadingVSAsyncio" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Network/access+refresh tokens" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Network/access+refresh tokens" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Misc/Network/cookies" beforeDir="false" afterPath="$PROJECT_DIR$/Misc/Network/cookies" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
