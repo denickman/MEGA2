@@ -1,0 +1,39 @@
+Задача 1 — SQL: самый популярный промокод
+
+SELECT
+    p.name,
+    COUNT(*) AS usage_count
+FROM orders o
+JOIN promocodes p ON o.promocode_id = p.promocode_id
+GROUP BY p.promocode_id, p.name
+ORDER BY usage_count DESC
+LIMIT 1;
+
+
+
+Логика:
+
+JOIN связывает заказы с промокодами по promocode_id
+GROUP BY группирует все заказы по каждому промокоду
+COUNT(*) считает, сколько раз каждый промокод встретился в заказах (= число использований)
+ORDER BY ... DESC LIMIT 1 берёт промокод с максимальным числом использований
+
+Группировка по p.promocode_id, p.name (а не только по name) — на случай, если в GROUP BY по стандарту SQL
+нужно включать все не-агрегатные колонки из SELECT; promocode_id это PK, так что группировка эквивалентна группировке
+только по нему, но name синтаксически обязателен в некоторых СУБД (PostgreSQL, например, требует этого в strict-режиме).
+
+Если нужно несколько промокодов при ничьей (несколько с одинаковым макс. числом использований), LIMIT 1 вернёт
+только один — для случая "все лидеры" используется оконная функция:
+
+
+SELECT name, usage_count
+FROM (
+    SELECT
+        p.name,
+        COUNT(*) AS usage_count,
+        RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk
+    FROM orders o
+    JOIN promocodes p ON o.promocode_id = p.promocode_id
+    GROUP BY p.promocode_id, p.name
+) ranked
+WHERE rnk = 1;

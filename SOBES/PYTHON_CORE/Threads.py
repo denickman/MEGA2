@@ -2,6 +2,103 @@ import threading
 import time
 
 '''
+
+
+ThreadPoolExecutor — пошагово, что реально происходит
+
+Да, ты всё понял верно, давай закреплю это точнее.
+
+Что такое поток (thread), если коротко: это "линия выполнения кода" внутри одного процесса. Процесс (твоя Python-программа)
+ может иметь несколько потоков, которые как бы выполняются "параллельно" (с оговоркой на GIL, ниже). У event loop'а в asyncio 
+ обычно один главный поток — именно он крутит все твои корутины по очереди.
+ 
+ Что делает ThreadPoolExecutor:
+ executor = ThreadPoolExecutor()  # создаёт пул из нескольких ОТДЕЛЬНЫХ потоков, заранее, про запас
+ 
+ Это буквально "склад" уже готовых к работе потоков ОС (по умолчанию штук 5 или по числу ядер × какой-то коэффициент), 
+ которые сидят и ждут, пока им не дадут задачу.
+ 
+ result = await loop.run_in_executor(executor, heavy_cpu_computation)
+ 
+ 
+ 
+ Вот что тут происходит пошагово:
+
+loop.run_in_executor(executor, heavy_cpu_computation) говорит: "возьми свободный поток из пула executor, 
+и запусти там heavy_cpu_computation (обычную синхронную функцию, без всякого async)"
+
+Эта задача физически уезжает выполняться в другой поток ОС — не в тот, где крутится event loop
+
+await тут означает: "корутина process_data ставится на паузу и ждёт, пока этот отдельный поток не закончит работу" — 
+но пока она ждёт, event loop освобождён и может в это время заниматься другими входящими запросами/корутинами
+
+Когда поток закончил вычисление — результат прилетает обратно, корутина process_data возобновляется с этим результатом
+
+
+
+Когда ThreadPoolExecutor реально полезен:
+
+Для I/O-bound синхронных библиотек, у которых нет async-версии (например, какая-то старая библиотека для работы с файлами/БД, 
+которая блокирует поток, но большую часть времени просто ждёт ответа от диска/сети, а не грузит CPU) — вот тут GIL 
+отпускается во время ожидания I/O, и потоки реально помогают.
+Для не очень тяжёлых CPU-задач, когда не хочется городить сложность с процессами.
+
+
+
+Итоговое правило выбора:
+
+I/O-bound блокирующий код (синхронная библиотека для сети/диска без async-аналога) → ThreadPoolExecutor
+CPU-bound тяжёлые вычисления (нужна реальная загрузка процессора, не ожидание) → ProcessPoolExecutor
+
+
+
+
+
+
+asyncio.to_thread() — это просто более короткая и удобная обёртка над тем, что мы уже разбирали 
+(run_in_executor + ThreadPoolExecutor). Появилась в Python 3.9, чтобы не писать весь бойлерплейт руками.
+
+Раньше (то, что я показывал):
+from concurrent.futures import ThreadPoolExecutor
+
+executor = ThreadPoolExecutor()
+
+async def process_data():
+    loop = asyncio.get_event_loop()
+    result = await loop.run_in_executor(executor, heavy_cpu_computation, arg1, arg2)
+    return result
+    
+    
+Стало (с asyncio.to_thread):
+async def process_data():
+    result = await asyncio.to_thread(heavy_cpu_computation, arg1, arg2)
+    return result
+
+
+
+
+
+Для процессов по-прежнему приходится писать явно через run_in_executor:
+from concurrent.futures import ProcessPoolExecutor
+
+process_executor = ProcessPoolExecutor()
+
+async def process_data():
+    loop = asyncio.get_running_loop()
+    result = await loop.run_in_executor(process_executor, heavy_cpu_computation, arg1)
+    return result
+    
+    
+
+
+
+
+
+
+
+
+
+
 Пояснения:
 
 threading.Thread(target=worker, args=(...)) — создаёт поток, но ещё не запускает его. args — это аргументы, 
@@ -100,6 +197,15 @@ with ... as executor: — контекстный менеджер (помниш�
 Важно: ThreadPoolExecutor — это всё та же конкурентность через потоки (с тем же GIL), просто удобный интерфейс. 
 Если бы work не спал, а реально что-то тяжело вычислял, выигрыша по скорости почти не было бы — 
 для этого есть ProcessPoolExecutor (аналог, но на процессах, с настоящим параллелизмом).
+
+
+
+
+
+
+
+
+
 '''
 
 
